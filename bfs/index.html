@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mô phỏng BFS & A* — Controls trái, Map phải, Bảng phía dưới</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="app__header card">
+      <h1>Trình mô phỏng BFS & A*</h1>
+      <p class="muted">Điều khiển bên trái — Map bên phải — Bảng thông tin phía dưới.</p>
+    </header>
+
+    <!-- Status -->
+    <section class="app__status card">
+      <strong>Trạng thái:</strong> <span id="status">Chọn một hành động để bắt đầu.</span>
+    </section>
+
+    <!-- Row: Controls | Map -->
+    <main class="row cardless">
+      <!-- LEFT: Controls -->
+      <aside class="sidebar card">
+        <section class="block">
+          <h2>Cài đặt</h2>
+          <div class="btn-stack">
+            <button id="set-start" class="btn">Đặt điểm bắt đầu</button>
+            <button id="set-end" class="btn">Đặt điểm kết thúc</button>
+            <button id="set-wall" class="btn">Vẽ/Xóa Tường</button>
+            <button id="reset-map" class="btn btn-reset">Làm mới bản đồ</button>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2>Thuật toán</h2>
+          <div class="radio-row">
+            <label class="radio"><input type="radio" name="algo" value="bfs" checked /> BFS</label>
+            <label class="radio"><input type="radio" name="algo" value="astar" /> A*</label>
+          </div>
+          <label class="slider-label">Tốc độ (ms/step)
+            <input id="speed" type="range" min="0" max="150" value="20" />
+            <span id="speed-val">20</span>
+          </label>
+        </section>
+
+        <section class="block">
+          <h2>Hành động</h2>
+          <div class="btn-stack">
+            <button id="start-visualize" class="btn btn-start">Chạy mô phỏng</button>
+            <button id="compare" class="btn">So sánh BFS vs A*</button>
+          </div>
+        </section>
+
+        <section class="block mini">
+          <h3>Chú giải</h3>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-dot start"></span>Start</div>
+            <div class="legend-item"><span class="legend-dot end"></span>End</div>
+            <div class="legend-item"><span class="legend-dot wall"></span>Tường</div>
+            <div class="legend-item"><span class="legend-dot visited"></span>Đã duyệt</div>
+            <div class="legend-item"><span class="legend-dot path"></span>Đường đi</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- RIGHT: Map -->
+      <section class="stage card">
+        <div class="map">
+          <div id="grid-map" class="grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BELOW: Info Tabs full-width -->
+    <section class="results card">
+      <div class="tabs">
+        <div class="tabs__head">
+          <button class="tab-btn active" data-tab="matrix">Matrix</button>
+          <button class="tab-btn" data-tab="timeline">Timeline</button>
+          <button class="tab-btn" data-tab="compare">Compare</button>
+        </div>
+
+        <div class="tabs__body">
+          <div class="tab-panel show" id="tab-matrix">
+            <div class="panel-note">Số bước duyệt của từng ô (–1 = chưa duyệt)</div>
+            <div class="table-wrap">
+              <table id="matrix-table"></table>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-timeline">
+            <div class="panel-note">Trình tự mở nút & điểm (g/h/f)</div>
+            <div class="table-wrap">
+              <table id="timeline-table">
+                <thead>
+                  <tr><th>#</th><th>(r,c)</th><th>g</th><th>h</th><th>f</th></tr>
+                </thead>
+                <tbody id="timeline-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-compare">
+            <div class="panel-note">Đo tốc độ không animation để so sánh công bằng</div>
+            <div class="table-wrap">
+              <table id="compare-table">
+                <thead>
+                  <tr><th>Thuật toán</th><th>Thời gian (ms)</th><th>Nút mở</th><th>Chiều dài đường đi</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>BFS</td><td id="bfs-ms">-</td><td id="bfs-expanded">-</td><td id="bfs-pathlen">-</td></tr>
+                  <tr><td>A*</td><td id="astar-ms">-</td><td id="astar-expanded">-</td><td id="astar-pathlen">-</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script defer src="bundle.js"></script>
+  <script>
+    // Tabs (IDs giữ nguyên cho JS)
+    document.addEventListener("DOMContentLoaded", () => {
+      const btns = document.querySelectorAll(".tab-btn");
+      const panels = {
+        matrix: document.getElementById("tab-matrix"),
+        timeline: document.getElementById("tab-timeline"),
+        compare: document.getElementById("tab-compare"),
+      };
+      btns.forEach(b => {
+        b.addEventListener("click", () => {
+          btns.forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          const name = b.dataset.tab;
+          Object.keys(panels).forEach(k => panels[k].classList.toggle("show", k === name));
+        });
+      });
+    });
+  </script>
+</body>
+</html>
